@@ -2,7 +2,6 @@
 
 A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die Twice* (v1.06 GOTY) mods, covering Params, Graphics Config, Events (`EMEVD`), Animations (`ANIBND/TAE`), Text (`MSGBND`), Maps (`MSB`), Dialogue (`TalkESD`), and Textures (`TPF`).
 
-- **Pre-built Download:** [Nexus Mods](https://www.nexusmods.com/sekiro/mods/2975)
 
 ![Main Window](docs/screenshots/01_Main_Window_v2_Studio.png)
 
