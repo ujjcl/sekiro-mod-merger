@@ -515,7 +515,7 @@ public class ParamMerger {
                     var fieldCat = GameplayCategoryClassifier.Classify(cleanTableName, fName);
                     string fieldOverrideKey = ManualOverrideSet.MakeParamKey(cleanTableName, id, fName);
 
-                    // TIER 1 (HIGHEST PRIORITY): Surgical Manual Field Override from Interactive Conflict Studio
+                    // Tier 1 (highest priority): per-field manual override from Conflict Studio
                     if (manualOverrides != null) {
                         var (mChoice, mLabel) = manualOverrides.TryGetParamField(cleanTableName, id, fName);
                         if (mChoice == ManualOverrideChoice.UseVanilla) {

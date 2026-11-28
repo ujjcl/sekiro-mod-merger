@@ -7,9 +7,9 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
-/// Advanced 3-Way Container Merger for Sekiro Talk ESD Binders (*.talkesdbnd.dcx).
-/// Dissects individual state-machine ESD files (tXXXXXX.esd) per NPC, allowing
-/// merchant dialog overhauls and quest/arena mods in the same map zone to coexist!
+/// 3-Way container merger for Sekiro TalkESD binders (*.talkesdbnd.dcx).
+/// Merges individual per-NPC state-machine ESD files (tXXXXXX.esd) so dialogue
+/// edits for different NPCs in the same map can coexist.
 /// </summary>
 public static class TalkEsdMerger {
     public static (byte[] MergedBndBytes, ConflictReport Report) MergeTalkEsdBnd(

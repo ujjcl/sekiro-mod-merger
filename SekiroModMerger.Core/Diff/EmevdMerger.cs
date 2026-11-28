@@ -7,10 +7,10 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
-/// True 3-Way Event Script (EMEVD) Merge Engine for Sekiro: Shadows Die Twice.
-/// Uses Vanilla EMEVD (via BdtVanillaProvider or UXM) to distinguish genuine edits from untouched vanilla events,
-/// preserving independent edits from BOTH mods, synchronizing Event 0/50 initialization calls,
-/// and supporting surgical per-event overrides from Interactive Conflict Studio.
+/// 3-Way Event Script (EMEVD) merger for Sekiro: Shadows Die Twice.
+/// Uses Vanilla EMEVD (via BdtVanillaProvider or UXM) to distinguish mod edits from untouched vanilla events,
+/// preserving independent edits from both mods, synchronizing Event 0/50 initialization calls,
+/// and supporting per-event manual overrides from Conflict Studio.
 /// </summary>
 public static class EmevdMerger {
     public static (byte[] MergedBytes, ConflictReport Report) MergeEmevd(
@@ -122,7 +122,7 @@ public static class EmevdMerger {
                 continue;
             }
 
-            // True 3-Way Diff when Vanilla EMEVD is available!
+            // 3-way diff when Vanilla EMEVD is available
             if (inV) {
                 bool aChanged = inA && !AreEventsIdentical(evA!, evV!);
                 bool bChanged = inB && !AreEventsIdentical(evB!, evV!);

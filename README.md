@@ -31,7 +31,7 @@ sekiro-mod-merger/
 ├── SekiroModMerger.Gui/        # WPF (.NET 8) desktop interface
 ├── libs/                       # SoulsFormats, ZstdNet, DrSwizzler
 ├── Defs/                       # Sekiro 1.06 ParamDef XML definitions
-└── docs/                       # User Guide (PDF), Nexus BBCode, screenshots
+└── docs/                       # User Guide (PDF), screenshots
 ```
 
 ## Requirements & Building from Source

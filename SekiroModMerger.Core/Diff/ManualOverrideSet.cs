@@ -11,7 +11,7 @@ public enum ManualOverrideChoice {
 }
 
 /// <summary>
-/// Tier-1 (highest priority) surgical override decisions made by the user in Interactive Conflict Studio.
+/// Tier-1 (highest priority) per-entry manual override decisions made by the user in Conflict Studio.
 /// Hierarchy: ManualOverrideSet > CategoryRuleSet > Load Order Policy.
 /// Persisted per Profile so user choices survive re-merges and tool updates.
 /// </summary>

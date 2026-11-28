@@ -56,10 +56,10 @@ public class PreFlightReport {
 }
 
 /// <summary>
-/// Fast Pre-Merge Health & Compatibility Scanner.
-/// Detects Mod Engine target folder mismatches, competing DLLs, legacy pre-1.06 mods (auto-healable!),
-/// c0000.hks Lua script collisions (with changed-function summaries), ANIBND/TAE smart merges,
-/// overhaul load-order tips, and whole-file non-param collisions.
+/// Pre-merge health and compatibility scanner.
+/// Detects Mod Engine target folder mismatches, competing DLLs, legacy pre-1.06 mods,
+/// c0000.hks Lua script collisions (with differing-function summaries), ANIBND/TAE merges,
+/// overhaul load-order warnings, and whole-file non-param collisions.
 /// </summary>
 public static class PreFlightHealthScanner {
     private static readonly Regex LuaFunctionRegex = new(@"^\s*(?:local\s+)?function\s+([A-Za-z0-9_.:]+)\s*\(", RegexOptions.Multiline | RegexOptions.Compiled);

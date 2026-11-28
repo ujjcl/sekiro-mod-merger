@@ -7,9 +7,9 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
-/// Advanced 3-Way Container Merger for Sekiro Texture Binders (*.tpf.dcx).
-/// Merges individual DDS textures inside HUD and menu containers (e.g. 01_common.tpf.dcx),
-/// allowing custom item icons, HUD modifications, and button prompts from multiple mods to coexist!
+/// 3-Way container merger for Sekiro texture binders (*.tpf.dcx).
+/// Merges individual DDS textures inside HUD and menu containers (e.g. 01_common.tpf.dcx)
+/// so non-overlapping texture edits from multiple mods can coexist.
 /// </summary>
 public static class TpfMerger {
     public static (byte[] MergedBytes, ConflictReport Report) MergeTpf(

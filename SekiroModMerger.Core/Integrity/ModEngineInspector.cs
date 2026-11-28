@@ -26,9 +26,9 @@ public class OverhaulDetectionInfo {
 }
 
 /// <summary>
-/// Strictly read-only inspector for Sekiro Mod Engine 1 (modengine.ini / dinput8.dll)
+/// Read-only inspector for Sekiro Mod Engine 1 (modengine.ini / dinput8.dll)
 /// and major community overhauls (Malevolence, Resurrection, LMTSR, For The Sake of Ashina, Elden Arts, etc.).
-/// Never modifies external game INI files or registry keys (keeps VirusTotal/SmartScreen spotless).
+/// Never modifies external game INI files or registry keys.
 /// </summary>
 public static class ModEngineInspector {
     public static ModEngineStatus Inspect(string? sekiroDir) {

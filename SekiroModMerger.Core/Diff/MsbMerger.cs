@@ -7,10 +7,9 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
-/// Advanced 3-Way Map Studio Merger for Sekiro: Shadows Die Twice (*.msb.dcx).
-/// Merges 3D map entity placements (Enemies, NPCs, Idols, Objects, Triggers, Regions)
-/// allowing merchant NPCs, Arena idols, quest triggers, and overhaul enemy placements
-/// from multiple mods to seamlessly coexist within the same game world!
+/// 3-Way Map Studio merger for Sekiro: Shadows Die Twice (*.msb.dcx).
+/// Merges map entity placements (Enemies, NPCs, Idols, Objects, Triggers, Regions)
+/// so non-conflicting placements from multiple mods can coexist in the same map.
 /// </summary>
 public static class MsbMerger {
     public static (byte[] MergedBytes, ConflictReport Report) MergeMsb(

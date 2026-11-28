@@ -42,9 +42,9 @@ public class ProfileIndexFile {
 }
 
 /// <summary>
-/// Manages persistent named mod profiles (Load Order + Category Rules + Surgical Manual Overrides).
-/// Stored in %LocalAppData%\SekiroParamMerger\profiles so future tool updates never wipe user setups,
-/// with automatic seamless migration from v1.3.0 session.json and optional portable.flag mode.
+/// Manages persistent named mod profiles (Load Order + Category Rules + Manual Overrides).
+/// Stored in %LocalAppData%\SekiroParamMerger\profiles so future tool updates preserve user setups,
+/// with automatic migration from v1.3.0 session.json and optional portable.flag mode.
 /// </summary>
 public static class ProfileManager {
     private static readonly JsonSerializerOptions JsonOpts = new() {
@@ -111,7 +111,7 @@ public static class ProfileManager {
             } catch { }
         }
 
-        // First-time seamless migration from v1.3.0 session.json!
+        // First-time migration from v1.3.0 session.json
         if (profiles.Count == 0 && !string.IsNullOrWhiteSpace(legacySessionJsonPath) && File.Exists(legacySessionJsonPath)) {
             try {
                 var migrated = JsonSerializer.Deserialize<MergerProfile>(File.ReadAllText(legacySessionJsonPath), JsonOpts);

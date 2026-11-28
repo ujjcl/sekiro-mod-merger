@@ -9,9 +9,9 @@ namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
 /// 3-Way ANIBND + TAE animation merger for Sekiro: Shadows Die Twice.
-/// Merges character and boss animation binders (e.g. chr/c0000.anibnd.dcx) at two levels:
-///   1) Individual .hkx clips inside BND4 (3-way byte diff against Vanilla)
-///   2) Individual TAE.Animation entries inside .tae files (per-Animation.ID 3-way merge,
+/// Merges character and boss animation binders (e.g. chr/c0000.anibnd.dcx, chr/cXXXX.anibnd.dcx) at two levels:
+///   1) Individual .hkx animation clips inside BND4 (3-way byte diff against Vanilla)
+///   2) Individual TAE.Animation entries inside .tae TimeAct files (per-Animation.ID 3-way merge,
 ///      comparing animation metadata, events, timings, and parameter bytes against Vanilla)
 /// Preserves non-overlapping edits from both mods, reports colliding Animation IDs for manual
 /// selection, and falls back to the preferred mod if a TAE sub-file fails to parse.
@@ -130,7 +130,7 @@ public static class AnibndTaeMerger {
                 continue;
             }
 
-            // TAE TimeAct Event File: Deep 3-Way Animation.ID & Event Merge!
+            // TAE TimeAct event file: per-Animation.ID 3-way merge
             if (isTae && inA && inB) {
                 bool aDiffV = !inV || !fA!.Bytes.AsSpan().SequenceEqual(fV!.Bytes);
                 bool bDiffV = !inV || !fB!.Bytes.AsSpan().SequenceEqual(fV!.Bytes);

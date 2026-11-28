@@ -10,10 +10,10 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Vfs;
 
 /// <summary>
-/// Zero-UXM on-demand Vanilla file reader for Sekiro: Shadows Die Twice (1.06 GOTY).
-/// Reads directly from Sekiro's installed Data1..Data5.bhd/bdt archives (read-only, zero disk unpack),
-/// enabling true 3-Way merging for EMEVD, MSGBND, MSB, TalkESD, TPF, PartsBND, ANIBND/TAE, and Params
-/// even when the user has never unpacked the game with UXM.
+/// On-demand Vanilla file reader for Sekiro: Shadows Die Twice (1.06 GOTY).
+/// Reads directly from Sekiro's installed Data1..Data5.bhd/bdt archives (read-only, no disk unpack),
+/// enabling 3-way merging for EMEVD, MSGBND, MSB, TalkESD, TPF, PartsBND, ANIBND/TAE, and Params
+/// without unpacking the game via UXM.
 /// </summary>
 public sealed class BdtVanillaProvider {
     private sealed class ArchiveIndex {
@@ -197,7 +197,7 @@ TCJKeE/wgu6hY++lBi5T3ArHZZcsbXzV6wIFAPlRTMc=
     }
 
     /// <summary>
-    /// Decrypts a FromSoftware RSA-2048 encrypted .bhd file into a MemoryStream using pure .NET 8 BigInteger.ModPow.
+    /// Decrypts a FromSoftware RSA-2048 encrypted .bhd file into a MemoryStream using managed .NET BigInteger.ModPow.
     /// If the .bhd is already plaintext ("BHD5", e.g. BootBoost/UXM), reads it directly without decryption.
     /// </summary>
     private static MemoryStream DecryptBhdIfNeeded(string bhdPath, string rsaPublicPem) {

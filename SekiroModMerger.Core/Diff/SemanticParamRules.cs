@@ -7,9 +7,8 @@ using SoulsFormats;
 namespace SekiroModMerger.Core.Diff;
 
 /// <summary>
-/// Advanced Domain-Specific Semantic Engine for Sekiro: Shadows Die Twice.
-/// Understands FromSoftware engine internal data couplings, quest logic,
-/// merchant shop structures, and prevents logical soft-locks and empty menus.
+/// Sekiro-specific semantic rules for param merging (ShopLineupParam, ItemLotParam,
+/// ResourceItemLotParam, BonfireWarpParam, and cross-table validation).
 /// </summary>
 public static class SemanticParamRules {
     /// <summary>
@@ -98,11 +97,9 @@ public static class SemanticParamRules {
     }
 
     /// <summary>
-    /// Smart resolution for ItemLotParam & ResourceItemLotParam:
-    /// If both mods modify the same loot drop row (e.g. boss rewards, enemy drops),
-    /// this rule detects unique items added by Mod A that do not exist in Mod B's drop table,
-    /// and safely merges them into an empty slot (1..8) in Mod B's row.
-    /// This guarantees that boss rewards, quest keys, and materials from BOTH mods drop together!
+    /// ItemLotParam & ResourceItemLotParam slot preservation:
+    /// When both mods edit the same loot drop row, detects items added by Mod A that are absent
+    /// from Mod B's row and inserts them into available slots (1..8) so drops from both mods remain intact.
     /// </summary>
     public static bool TrySmartItemLotPreservation(
         PARAM.Row rowOther,
@@ -262,9 +259,8 @@ public static class SemanticParamRules {
     }
 
     /// <summary>
-    /// Global Cross-Table Diagnostic and Self-Healing Pass.
-    /// Runs across all merged tables in gameparam.parambnd.dcx to resolve
-    /// cross-table foreign key mismatches, orphaned skills, and mis-typed shop listings.
+    /// Cross-table validation and repair pass across merged gameparam.parambnd.dcx tables
+    /// (foreign-key checks, shop saleValue visibility guards, and orphaned references).
     /// </summary>
     public static void PerformCrossTableSanityAndHealing(
         BND4 resultBnd,
