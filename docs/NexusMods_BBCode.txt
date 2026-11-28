@@ -1,0 +1,113 @@
+[center][size=6][b][color=#f2f2f2]SEKIRO MOD MERGER[/color][/b][/size]
+[size=4][color=#e0b354][i]Merge Sekiro mods without losing a single change.[/i][/color][/size]
+
+[size=2][b][color=#d94343]ZERO-UXM 3-WAY ENGINE[/color]  [color=#555555]│[/color]  [color=#f2f2f2]ANIBND & TAE MERGING[/color]  [color=#555555]│[/color]  [color=#e0b354]CONFLICT STUDIO[/color]  [color=#555555]│[/color]  [color=#f2f2f2]MOD ENGINE 1 & me3[/color][/b][/size][/center]
+
+[line]
+
+[center][size=3][color=#cccccc][b][color=#f2f2f2]Sekiro Mod Merger[/color][/b] combines major overhauls, combat arts, animations, merchant shops, balance tweaks, graphics presets, and classic 2019 mods into one unified load order.
+
+Instead of letting one mod overwrite another, it reads Vanilla 1.06 directly from your installed game files and merges changes down to the individual table, row, field, event, and animation track — with automatic backups before every install.[/color][/size][/center]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Requirements & How to Use[/color][/b][/size]
+
+[list]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]OS:[/color][/b] Windows 10 or Windows 11 (64-bit / x64).[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Runtime:[/color][/b] [url=https://dotnet.microsoft.com/en-us/download/dotnet/8.0][b][color=#4ec97b].NET 8.0 Desktop Runtime (x64)[/color][/b][/url].[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Mod Loader:[/color][/b] [url=https://www.nexusmods.com/sekiro/mods/6][b][color=#e0b354]Sekiro Mod Engine 1[/color][/b][/url] ([i]dinput8.dll[/i] + [i]modengine.ini[/i]) or [b][color=#6cb6ff]Mod Engine 3 (me3)[/color][/b].[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Archives:[/color][/b] [b].zip[/b] and [b].7z[/b] work out of the box on Windows 10/11; [b].rar[/b] uses installed 7-Zip or WinRAR (or extract first and add the folder).[/color][/size]
+[/list]
+
+[list=1]
+[*][size=3][color=#cccccc]Extract the archive anywhere and run [b][color=#f2f2f2]SekiroModMerger.Gui.exe[/color][/b].[/color][/size]
+[*][size=3][color=#cccccc]Confirm your Sekiro directory in the left sidebar — your active [i]modengine.ini[/i] target folder (such as [i]\mods[/i] or [i]\Malevolence[/i]) is detected automatically.[/color][/size]
+[*][size=3][color=#cccccc]Drag and drop your mod folders or archives into the [b]Load order[/b] list, placing major overhauls at the top and smaller tweaks underneath.[/color][/size]
+[*][size=3][color=#cccccc]Optionally run [b]Health check[/b], configure [b]Category rules…[/b], inspect a mod with [b]X-Ray[/b], or click [b]Analyze[/b] to review and fine-tune conflicts before writing any files.[/color][/size]
+[*][size=3][color=#cccccc]Click [b][color=#4ec97b]Merge & Install[/color][/b] to deploy with automatic backup — or [b][color=#6cb6ff]Export / me3…[/color][/b] to output to a custom folder or ready-to-launch Mod Engine 3 package.[/color][/size]
+[/list]
+
+[size=3][color=#cccccc][b][color=#e0b354]Official User Guide:[/color][/b] Grab the [b][color=#f2f2f2]8-Page Illustrated User Guide (PDF)[/color][/b] from [b]Files → Miscellaneous files[/b] for a complete visual walkthrough of every window, badge, and workflow.[/color][/size]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Core Features[/color][/b][/size]
+
+[size=3][color=#cccccc][b][color=#e0b354]Zero-UXM 3-Way Vanilla Engine (Data1..5.bdt)[/color][/b]
+A 2-way diff only sees that two mods differ — it cannot tell which mod actually made the edit. Sekiro Mod Merger reads Vanilla 1.06 files directly on demand from your installed [i]Data1..5.bhd/bdt[/i] archives (read-only, zero 12 GB UXM unpack required), unlocking true 3-Way merging across every supported format.
+
+[b][color=#e0b354]3-Way Animation & TAE Merger (ANIBND + TAE)[/color][/b]
+Merges character and boss animation binders ([i]c0000.anibnd.dcx[/i], [i]c0000_a*.anibnd.dcx[/i], and enemy binders) at both the individual [i].hkx[/i] animation clip level and the [i]TAE.Animation[/i] event track level. Non-overlapping combat arts and timing edits combine automatically, colliding Animation IDs can be picked individually in Conflict Studio, and a built-in safety fallback protects non-standard binders.
+
+[b][color=#e0b354]Legacy 2019–2020 → 1.06 GOTY Auto-Healer[/color][/b]
+Many popular Sekiro mods from 2019–2020 were built before the 1.06 GOTY update and are missing newer tables like [i]RematchWarpParam[/i] or newer rows. Every merge anchors cleanly to the complete Vanilla 1.06 GOTY structure, transplanting only the older mod's edits while preserving Reflections, Gauntlets, outfits, and all 138 Sekiro 1.06 tables.
+
+[b][color=#e0b354]Smart Shop & Loot Engine[/color][/b]
+Reallocates colliding [i]ShopLineupParam[/i] slots so multiple merchant mods coexist alongside vanilla stock, guards purchasable [i]saleValue[/i] fields so custom shop items never vanish from vendors, and combines independent drop slots inside [i]ItemLotParam[/i] so boss rewards and materials are preserved.
+
+[b][color=#e0b354]Mod X-Ray Inspector & Pre-Flight Health Check[/color][/b]
+Hover any mod in your list and click the eye icon to compare that single mod against pure Vanilla 1.06 — revealing its Param, Graphics, EMEVD, and ANIBND/TAE changes with human-readable Friendly Names and CSV export without touching your game folder. Click [b]Health check[/b] before merging to detect competing DLLs, list the exact differing Lua function names inside [i]c0000.hks[/i] collisions, flag pre-1.06 mods, and verify your Mod Engine setup.
+
+[b][color=#e0b354]Persistent Profiles, Auto modengine.ini & Mod Engine 3 (me3)[/color][/b]
+Create, duplicate, rename, and switch between saved profiles for different playthroughs, stored safely in [i]%LocalAppData%\SekiroParamMerger\profiles[/i] (or locally via [i]portable.flag[/i]). The app automatically reads [i]modOverrideDirectory[/i] from [i]modengine.ini[/i] (such as [i]\Malevolence[/i]), backs up existing mods to [i]smm_backups[/i] with 1-click Restore and Safe In-Place Merge, launches Sekiro directly from the sidebar, and exports ready-to-run [i]sekiro_merged.me3[/i] packages for Mod Engine 3.[/color][/size]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Conflict Resolution — The 3-Tier System[/color][/b][/size]
+
+[size=3][color=#cccccc]Non-conflicting changes from every mod are always kept together automatically. When two or more mods edit the exact same value, Sekiro Mod Merger resolves the overlap in three clear priority tiers:
+
+[b][color=#d94343]TIER 1 — Surgical Manual Overrides (Highest Priority)[/color][/b]
+Inside [b]Conflict Studio[/b], click any Param field, EMEVD event, ANIBND/TAE animation, or whole file ([i]c0000.hks[/i], audio, textures) and pick the exact mod you want — or revert a single entry back to [b]Vanilla[/b] — then click [b]Apply & Re-Merge[/b]. Decisions are saved permanently to your active profile.
+
+[b][color=#e0b354]TIER 2 — 12 Smart Gameplay Category Rules[/color][/b]
+Assign one mod to win an entire gameplay system — such as [i]Spirit Emblem Costs[/i], [i]Shops & Prices[/i], [i]Upgrade & Skill Costs[/i], [i]Items & Consumables[/i], [i]Weapons & Arts[/i], [i]Enemies & Bosses[/i], [i]Combat & Player[/i], [i]Loot & Drops[/i], [i]Camera & Grapple[/i], or [i]Graphics & VFX[/i] — even when both mods edit the same shared table. Non-conflicting edits from other mods in that category are still preserved.
+
+[b][color=#8a8f98]TIER 3 — Load Order Policy (Default Tie-Breaker)[/color][/b]
+Fast automatic resolution via [b]Bottom wins[/b] (recommended — overhauls at top, smaller tweaks below) or [b]Top wins[/b].[/color][/size]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Supported Formats[/color][/b][/size]
+
+[list]
+[*][size=3][color=#cccccc][b][color=#4ec97b][3-WAY FIELD][/color]  [color=#f2f2f2]gameparam.parambnd.dcx[/color][/b] — All [b]138[/b] Sekiro 1.06 tables merged row-by-row and field-by-field, with Smart Shop/Loot handling, 12 Gameplay Categories, and 1.06 Auto-Heal.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#4ec97b][3-WAY FIELD][/color]  [color=#f2f2f2]graphicsconfig.parambnd.dcx[/color][/b] — All [b]48[/b] lighting, fog, shadow, and tone-mapping tables merged field-by-field.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#6cb6ff][3-WAY HKX + TAE][/color]  [color=#f2f2f2]*.anibnd.dcx[/color][/b] — Individual [i].hkx[/i] animation clips and [i]TAE.Animation[/i] tracks merged against Vanilla from [i]Data1..5.bdt[/i], with per-animation overrides.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#6cb6ff][3-WAY EVENT][/color]  [color=#f2f2f2]*.emevd.dcx[/color][/b] — True 3-Way event diffing against Vanilla [i]EMEVD[/i], [i]Event 0 / Event 50[/i] initialization call sync, and per-event overrides.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#6cb6ff][3-WAY SUB-FILE][/color]  [color=#f2f2f2]*.msgbnd / *.msb / *.talkesdbnd / *.tpf / *.partsbnd[/color][/b] — FMG item and menu strings (with automatic missing item name synthesis), Map Studio entries, NPC dialogue ESD scripts, and individual textures inside TPF containers.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#e0b354][FILE PICKER][/color]  [color=#f2f2f2]c0000.hks, DLLs, 3D Models & Audio[/color][/b] — Flagged automatically in Health Check (listing exact differing Lua functions for [i]c0000.hks[/i]) and selectable per-file in Conflict Studio. Uncheck [i]Include non-param files[/i] anytime to merge parameters only.[/color][/size]
+[/list]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Common Workflows[/color][/b][/size]
+
+[size=3][color=#cccccc][b][color=#e0b354]Malevolence 2.0 (Express Installer) + Classic 2019 Mod[/color][/b]
+Open Sekiro Mod Merger and confirm the sidebar shows [b]Target: \Malevolence[/b]. Drop in your 2019 mod (for example, [i]No Spirit Emblem Cost[/i]), click [b]Merge & Install[/b], and select [b]Yes[/b] when prompted to include your existing files in [i]Sekiro\Malevolence[/i] as the base layer. The 2019 mod auto-heals onto 1.06 GOTY while keeping Malevolence intact.
+
+[b][color=#e0b354]Major Overhaul + Combat Art / Animation Mods[/color][/b]
+Place your overhaul at Row 01 and combat or animation mods underneath with [b]Bottom wins[/b]. Click [b]Health check[/b] to verify [i]Smart 3-Way ANIBND/TAE Merge ready[/i] and see whether both mods edit [i]c0000.hks[/i]. Click [b]Analyze[/b] to resolve any overlapping Animation IDs or [i]c0000.hks[/i] in Conflict Studio, then click [b]Apply & Re-Merge[/b] and [b]Merge & Install[/b].
+
+[b][color=#e0b354]Exporting & Launching with Mod Engine 3 (me3)[/color][/b]
+Arrange your load order as usual, click [b]Export / me3…[/b], choose [b]Yes[/b] for a Mod Engine 3 package, and pick any output directory. The tool writes [i]merged_mod\[/i] plus a ready-to-launch [i]sekiro_merged.me3[/i] profile:[/color][/size]
+[code]me3 launch --game sekiro -p "C:\Path\To\YourFolder\sekiro_merged.me3"[/code]
+
+[line]
+
+[size=5][b][color=#d94343]▎[/color][color=#f2f2f2] Troubleshooting & FAQ[/color][/b][/size]
+
+[list]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]App won't launch or asks for .NET:[/color][/b] Install the [url=https://dotnet.microsoft.com/en-us/download/dotnet/8.0][b][color=#4ec97b].NET 8.0 Desktop Runtime (x64)[/color][/b][/url] — choose the [b]Desktop Runtime[/b] installer rather than the Console runtime.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Windows SmartScreen warning:[/color][/b] Click [i]More info[/i] → [i]Run anyway[/i].[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Could not extract a .rar archive:[/color][/b] Install 7-Zip or WinRAR in its default directory, or extract the archive manually and click [b]Add folder[/b].[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Merged mods don't show up in-game:[/color][/b] Run [b]Health check[/b] to confirm [i]dinput8.dll[/i] and [i]modengine.ini[/i] ([i]useModOverrideDirectory=1[/i]) exist in your Sekiro folder, or launch via your exported [i]sekiro_merged.me3[/i] profile.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Combining two large combat overhauls causes odd movesets:[/color][/b] Pick one overhaul's [i]c0000.hks[/i] behavior script in Conflict Studio, or uncheck [i]Include non-param files[/i] to merge gameplay parameters only.[/color][/size]
+[*][size=3][color=#cccccc][b][color=#f2f2f2]Where are profiles stored (and how do I use Portable Mode)?[/color][/b] Profiles save in [i]%LocalAppData%\SekiroParamMerger\profiles[/i] so updates never wipe your setups. Create an empty file named [i]portable.flag[/i] next to [i]SekiroModMerger.Gui.exe[/i] to store them inside a local [i]profiles\[/i] folder instead.[/color][/size]
+[/list]
+
+[line]
+
+[center][size=2][color=#8a8f98][b]CREDITS[/b][/color][/size]
+[size=3][b][url=https://www.nexusmods.com/sekiro/mods/6]Sekiro Mod Engine[/url][/b]  [color=#555555]•[/color]  [b][url=https://github.com/JKAnderson/SoulsFormats]SoulsFormats[/url][/b]  [color=#555555]•[/color]  [b][url=https://github.com/soulsmods/DSMapStudio]DSMapStudio (Paramdex)[/url][/b]  [color=#555555]•[/color]  [b][url=https://github.com/JKAnderson/UXM]UXM[/url][/b]  [color=#555555]•[/color]  [b][url=https://github.com/skbkontur/ZstdNet]ZstdNet[/url][/b][/size][/center]

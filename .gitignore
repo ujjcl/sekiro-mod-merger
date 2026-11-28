@@ -1,0 +1,29 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.cache
+
+# Proprietary / copyrighted game files (never commit)
+oo2core_6_win64.dll
+libs/oo2core_6_win64.dll
+vanilla/
+
+# Local runtime state & user profiles
+profiles/
+session.json
+portable.flag
+smm_backups/
+
+# OS & Archives
+Thumbs.db
+desktop.ini
+.DS_Store
+*.zip
+*.7z
+*.rar

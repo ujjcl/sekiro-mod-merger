@@ -1,0 +1,1140 @@
+<Window x:Class="SekiroModMerger.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sekiro Mod Merger"
+        Width="1200" Height="780" MinWidth="1080" MinHeight="650"
+        MaxWidth="{x:Static SystemParameters.MaximizedPrimaryScreenWidth}"
+        MaxHeight="{x:Static SystemParameters.MaximizedPrimaryScreenHeight}"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize"
+        Background="#0D0E12" Foreground="#F1F2F4"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Icon="app_icon.png"
+        StateChanged="Window_StateChanged"
+        Closing="Window_Closing"
+        AllowDrop="True" Drop="Window_Drop" DragEnter="Window_DragEnter" DragLeave="Window_DragLeave">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Palette -->
+        <SolidColorBrush x:Key="Bg0" Color="#0D0E12"/>
+        <SolidColorBrush x:Key="Bg1" Color="#111318"/>
+        <SolidColorBrush x:Key="Surface" Color="#16181F"/>
+        <SolidColorBrush x:Key="Raised" Color="#1D2029"/>
+        <SolidColorBrush x:Key="Hover" Color="#232733"/>
+        <SolidColorBrush x:Key="Line" Color="#22252E"/>
+        <SolidColorBrush x:Key="LineHi" Color="#30343F"/>
+        <SolidColorBrush x:Key="TextHi" Color="#F1F2F4"/>
+        <SolidColorBrush x:Key="TextMid" Color="#A7ACB8"/>
+        <SolidColorBrush x:Key="TextLow" Color="#6E7381"/>
+        <SolidColorBrush x:Key="Accent" Color="#E5484D"/>
+        <SolidColorBrush x:Key="AccentSoft" Color="#2A1618"/>
+        <SolidColorBrush x:Key="Good" Color="#3DD68C"/>
+        <SolidColorBrush x:Key="Warn" Color="#F5A524"/>
+        <SolidColorBrush x:Key="Info" Color="#6EA8FE"/>
+
+        <!-- Dark ToolTip style (explicit in Window.Resources so string tooltips never fall back to Aero2 light theme) -->
+        <Style TargetType="{x:Type ToolTip}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Background" Value="{StaticResource Raised}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToolTip}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Section label -->
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextLow}"/>
+            <Setter Property="Margin" Value="2,0,0,8"/>
+        </Style>
+
+        <!-- Card -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Surface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,22"/>
+        </Style>
+
+        <!-- Keyboard focus ring for buttons & segments -->
+        <Style x:Key="KbFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-2" RadiusX="10" RadiusY="10" Stroke="#F06A6E"
+                                   StrokeThickness="1.5" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ghost button -->
+        <Style x:Key="Ghost" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Raised}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineHi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KbFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Hover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3C414E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#191C24"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.38"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary button -->
+        <Style x:Key="Primary" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KbFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="#F06A6E">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#E9555A" Offset="0"/>
+                                    <GradientStop Color="#C9363B" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#F0646A" Offset="0"/>
+                                            <GradientStop Color="#D63E43" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#C9363B" Offset="0"/>
+                                            <GradientStop Color="#B02D31" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Small icon button (row actions) -->
+        <Style x:Key="RowIcon" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMid}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KbFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2E3A"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Window caption button -->
+        <Style x:Key="CaptionBtn" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMid}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1F222B"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CaptionClose" TargetType="Button" BasedOn="{StaticResource CaptionBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Compact Dark Profile ComboBox -->
+        <Style x:Key="ProfileCombo" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+            <Setter Property="Background" Value="#16181F"/>
+            <Setter Property="BorderBrush" Value="#2E323D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" Cursor="Hand">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Bd" Background="#16181F" BorderBrush="#2E323D" BorderThickness="1" CornerRadius="7">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="24"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="1" Data="M7,10L12,15L17,10H7Z" Fill="#A7ACB8" Width="9" Height="5" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3C414E"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="#1D2029"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="10,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border MinWidth="{TemplateBinding ActualWidth}" MaxHeight="260" Background="#16181F" BorderBrush="#30343F" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Padding="4">
+                                    <ScrollViewer SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#F1F2F4"/>
+                        <Setter Property="Padding" Value="9,6"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#232733"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#2A1618"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented radio -->
+        <Style x:Key="Segment" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextMid}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KbFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Height="30">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#272B37"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#363B48"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Keyboard focus ring for row toggle -->
+        <Style x:Key="RowSwitchFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-1" RadiusX="13" RadiusY="13"
+                                   Stroke="#F06A6E" StrokeThickness="1" StrokeDashArray="2 2"
+                                   SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowSwitch" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="IsThreeState" Value="False"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource RowSwitchFocus}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid x:Name="Root" Width="40" Height="24" Background="Transparent"
+                              FlowDirection="LeftToRight">
+
+                            <!-- Soft diffused OLED ambient glow -->
+                            <Border x:Name="Halo" Width="36" Height="20" CornerRadius="10" Background="#F06A6E" Opacity="0"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <Border.Effect>
+                                    <BlurEffect Radius="7"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <!-- Track: OFF layer -->
+                            <Border x:Name="Track" Width="36" Height="20" CornerRadius="10"
+                                    Background="#12141A" BorderBrush="#2E3340" BorderThickness="1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <!-- Track: ON layer (fades in) -->
+                            <Border x:Name="TrackOn" Width="36" Height="20" CornerRadius="10"
+                                    Background="#2A1618" BorderBrush="#6A2A2E" BorderThickness="1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Opacity="0"/>
+
+                            <!-- Knob (pill-shaped so IsPressed stretch stays geometrically crisp like macOS/iOS) -->
+                            <Grid Width="36" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid x:Name="KnobHost" Width="14" Height="14"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                                      Margin="3,0,3,0">
+                                    <Grid.Effect>
+                                        <DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.5"/>
+                                    </Grid.Effect>
+                                    <Grid.RenderTransform>
+                                        <TranslateTransform x:Name="KnobShift" X="0"/>
+                                    </Grid.RenderTransform>
+                                    <Border x:Name="Knob" CornerRadius="7" Background="#6C7282"/>
+                                    <Border x:Name="KnobOn" CornerRadius="7" Background="#F06A6E" Opacity="0"/>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <!-- Hover -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track"   Property="Background"  Value="#191C24"/>
+                                <Setter TargetName="Track"   Property="BorderBrush" Value="#434959"/>
+                                <Setter TargetName="Knob"    Property="Background"  Value="#9097A8"/>
+                                <Setter TargetName="TrackOn" Property="Background"  Value="#341B1E"/>
+                                <Setter TargetName="TrackOn" Property="BorderBrush" Value="#8A3A3F"/>
+                                <Setter TargetName="KnobOn"  Property="Background"  Value="#FF8286"/>
+                            </Trigger>
+
+                            <!-- ON -->
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TrackOn"  Property="Opacity" Value="1"/>
+                                <Setter TargetName="KnobOn"   Property="Opacity" Value="1"/>
+                                <Setter TargetName="Halo"     Property="Opacity" Value="0.22"/>
+                                <Setter TargetName="KnobHost" Property="HorizontalAlignment" Value="Right"/>
+
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard FillBehavior="Stop">
+                                            <DoubleAnimation Storyboard.TargetName="KnobShift"
+                                                             Storyboard.TargetProperty="X"
+                                                             From="-16" To="0" Duration="0:0:0.18" FillBehavior="Stop">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="TrackOn"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                            <DoubleAnimation Storyboard.TargetName="KnobOn"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                            <DoubleAnimation Storyboard.TargetName="Halo"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="0.22" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard FillBehavior="Stop">
+                                            <DoubleAnimation Storyboard.TargetName="KnobShift"
+                                                             Storyboard.TargetProperty="X"
+                                                             From="16" To="0" Duration="0:0:0.18" FillBehavior="Stop">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="TrackOn"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="1" To="0" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                            <DoubleAnimation Storyboard.TargetName="KnobOn"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="1" To="0" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                            <DoubleAnimation Storyboard.TargetName="Halo"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0.22" To="0" Duration="0:0:0.18" FillBehavior="Stop"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+
+                            <!-- Hover + ON: stronger glow -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Halo" Property="Opacity" Value="0.34"/>
+                            </MultiTrigger>
+
+                            <!-- Pressed: tactile knob stretch -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="KnobHost" Property="Width" Value="17"/>
+                            </Trigger>
+
+                            <!-- Disabled -->
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Log expander toggle -->
+        <Style x:Key="FlatToggle" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource TextMid}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="0,0,10,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Text link button -->
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextLow}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextHi}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Mod row container -->
+        <Style x:Key="ModRow" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                CornerRadius="11" Padding="10,10,12,10">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1A1D25"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LineHi}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1C1619"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6A2A2E"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim scrollbar (Vertical & Horizontal with Hover/Dragging states) -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="T" Background="#2E323D" CornerRadius="4"/>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="T" Property="Background" Value="#4A4F5C"/>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="T" Property="Background" Value="#F06A6E"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter Property="Width" Value="Auto"/>
+                                <Setter Property="Height" Value="8"/>
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" BorderBrush="#25282F" BorderThickness="1" Background="{StaticResource Bg0}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============ TITLE BAR ============ -->
+            <Border Grid.Row="0" Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Border Width="24" Height="24" CornerRadius="6" ClipToBounds="True">
+                            <Image Source="app_icon.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <TextBlock Text="Sekiro Mod Merger" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextHi}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                        <!-- Profile Switcher Strip -->
+                        <Border Height="18" Width="1" Background="#252832" Margin="16,0,14,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="PROFILE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextLow}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbProfiles" Style="{StaticResource ProfileCombo}" Width="190" VerticalAlignment="Center"
+                                  SelectionChanged="CmbProfiles_SelectionChanged" ToolTip="Switch between saved mod profiles (load order, category rules, and surgical overrides)"/>
+                        <Button Style="{StaticResource RowIcon}" Width="26" Height="26" Margin="5,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnProfileNew_Click" ToolTip="New profile">
+                            <Path Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="12" Height="12" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource RowIcon}" Width="26" Height="26" Margin="2,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnProfileDuplicate_Click" ToolTip="Duplicate current profile">
+                            <Path Data="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="11" Height="11" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource RowIcon}" Width="26" Height="26" Margin="2,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnProfileRename_Click" ToolTip="Rename current profile">
+                            <Path Data="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="11" Height="11" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource RowIcon}" Width="26" Height="26" Margin="2,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnProfileDelete_Click" ToolTip="Delete current profile">
+                            <Path Data="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="11" Height="11" Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource CaptionBtn}" Click="BtnMinimize_Click" ToolTip="Minimize">
+                            <Path Data="M0,0 L10,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+                        </Button>
+                        <Button x:Name="BtnMaximize" Style="{StaticResource CaptionBtn}" Click="BtnMaximize_Click" ToolTip="Maximize">
+                            <Grid Width="10" Height="10">
+                                <Rectangle x:Name="MaximizeIcon" Width="10" Height="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+                                <Path x:Name="RestoreIcon" Visibility="Collapsed" Data="M2,0 H10 V8 H8 M0,2 H8 V10 H0 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource CaptionClose}" Click="BtnClose_Click" ToolTip="Close">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============ BODY ============ -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ============ SIDEBAR ============ -->
+                <Border Grid.Column="0" Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                    <DockPanel>
+                        <!-- Sidebar footer -->
+                        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,14">
+                            <Grid>
+                                <Button Style="{StaticResource LinkBtn}" Click="BtnRestoreBackup_Click" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Backups…"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="v2.0.0" FontSize="11" Foreground="{StaticResource TextLow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="20,22,20,8">
+
+                                <!-- GAME -->
+                                <TextBlock Text="GAME" Style="{StaticResource SectionLabel}"/>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse x:Name="PathDot" Width="8" Height="8" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                            <TextBlock x:Name="TxtGameStatus" Text="Sekiro found" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextHi}"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="TxtGamePath" Text="—" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{StaticResource TextLow}"
+                                                   TextTrimming="CharacterEllipsis" Margin="17,5,0,0"/>
+                                        <StackPanel Orientation="Horizontal" Margin="17,8,0,0">
+                                            <Path x:Name="ModEngineIcon" Data="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.5,8L11,13.5L7.5,10L6,11.5L11,16.5Z"
+                                                  Fill="{StaticResource Good}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0"/>
+                                            <TextBlock x:Name="TxtModEngineStatus" Text="Mod Engine detected" FontSize="11.5" Foreground="{StaticResource TextMid}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <Border x:Name="BadgeBdtReady" Visibility="Collapsed" Margin="17,6,0,0" HorizontalAlignment="Left"
+                                                Background="#12291E" BorderBrush="#24573D" BorderThickness="1" CornerRadius="5" Padding="7,2"
+                                                ToolTip="Reading Vanilla EMEVD, ANIBND/TAE, MSGBND, MSB &amp; TPF directly from Sekiro Data1..5.bdt without UXM">
+                                            <TextBlock Text="Zero-UXM 3-Way BDT Active" FontSize="10" FontWeight="SemiBold" Foreground="#3DD68C"/>
+                                        </Border>
+                                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                                            <Button Style="{StaticResource Ghost}" Content="Change…" Padding="8,0" Margin="0,0,4,0" Click="BtnBrowseGamePath_Click"/>
+                                            <Button Style="{StaticResource Ghost}" Content="Open folder" Padding="8,0" Margin="4,0,0,0" Click="BtnOpenGameFolder_Click"/>
+                                        </UniformGrid>
+                                        <Button x:Name="BtnLaunchSekiro" Style="{StaticResource Ghost}" Height="32" Margin="0,8,0,0" Click="BtnLaunchSekiro_Click"
+                                                ToolTip="Launch Sekiro directly from this folder">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="M8,5.14V19.14L19,12.14L8,5.14Z" Fill="{StaticResource Good}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,7,0"/>
+                                                <TextBlock Text="Launch Sekiro" FontSize="12"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- MERGE RULES -->
+                                <TextBlock Text="MERGE RULES" Style="{StaticResource SectionLabel}"/>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="When two mods edit the same field" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" TextWrapping="Wrap"/>
+                                        <Border Background="{StaticResource Bg0}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="0,10,0,0">
+                                            <UniformGrid Columns="2">
+                                                <RadioButton x:Name="RbLower" Style="{StaticResource Segment}" Content="Bottom wins" GroupName="Policy" IsChecked="True" Checked="PolicyRadio_Changed"/>
+                                                <RadioButton x:Name="RbHigher" Style="{StaticResource Segment}" Content="Top wins" GroupName="Policy" Checked="PolicyRadio_Changed"/>
+                                            </UniformGrid>
+                                        </Border>
+                                        <TextBlock x:Name="TxtPriorityExplanation" Text="" FontSize="11.5" Foreground="{StaticResource TextLow}" TextWrapping="Wrap" Margin="2,9,0,0" LineHeight="17"/>
+
+                                        <Border Height="1" Background="{StaticResource Line}" Margin="0,14,0,14"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Include non-param files" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextHi}"/>
+                                                <TextBlock Text="Text, events, scripts and models" FontSize="11.5" Foreground="{StaticResource TextLow}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <CheckBox x:Name="ChkIncludeNonParam" Grid.Column="1" Style="{StaticResource RowSwitch}" IsChecked="True" VerticalAlignment="Center"/>
+                                        </Grid>
+
+                                        <Border Height="1" Background="{StaticResource Line}" Margin="0,14,0,14"/>
+
+                                        <Button x:Name="BtnCategoryRules" Style="{StaticResource Ghost}" Click="BtnCategoryRules_Click" ToolTip="Choose which mod wins conflicts per gameplay system (Shops, Bosses, Spirit Emblems, Graphics, etc.)">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="Category rules…" VerticalAlignment="Center"/>
+                                                <Border x:Name="BadgeCatRules" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                        Background="#20232C" BorderBrush="#30343F" BorderThickness="1" CornerRadius="8" Padding="7,1">
+                                                    <TextBlock x:Name="TxtCatRulesCount" Text="Auto" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMid}"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Grid x:Name="PnlManualOverrides" Visibility="Collapsed" Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="TxtManualOverridesCount" Text="0 surgical overrides" FontSize="11.5" FontWeight="SemiBold" Foreground="#F5A524" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Style="{StaticResource LinkBtn}" Content="Reset" FontSize="11" Click="BtnClearManualOverrides_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- LAST RUN -->
+                                <TextBlock Text="LAST RUN" Style="{StaticResource SectionLabel}"/>
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="1"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                                <TextBlock x:Name="TxtStatChanges" Text="—" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Changes" FontSize="11" Foreground="{StaticResource TextLow}" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="{StaticResource Line}" Margin="0,4"/>
+                                            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                                <TextBlock x:Name="TxtStatConflicts" Text="—" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextMid}" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Conflicts" FontSize="11" Foreground="{StaticResource TextLow}" HorizontalAlignment="Center" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock x:Name="TxtLastRunMeta" Text="No runs yet" FontSize="11" Foreground="{StaticResource TextLow}"
+                                                   HorizontalAlignment="Center" Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <Button x:Name="BtnViewReport" Style="{StaticResource Ghost}" Content="View full report" Margin="0,12,0,0" IsEnabled="False" Click="BtnViewReport_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- ============ MAIN ============ -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Grid Grid.Row="0" Margin="32,26,32,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Load order" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextHi}"/>
+                                <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource LineHi}" BorderThickness="1" CornerRadius="10" Padding="9,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtModCount" Text="0 mods" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMid}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtOrderHint" Text="" FontSize="12.5" Foreground="{StaticResource TextLow}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnHealthCheck" Style="{StaticResource Ghost}" Margin="0,0,10,0" Click="BtnHealthCheck_Click"
+                                    ToolTip="Scan for competing DLLs, c0000.hks collisions, legacy pre-1.06 mods, and Mod Engine target">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="HealthDot" Width="7" Height="7" Fill="{StaticResource Good}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="Health check"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnClear" Style="{StaticResource LinkBtn}" Content="Clear all" VerticalAlignment="Center" Margin="0,0,14,0" Click="BtnClear_Click"/>
+                            <Button Style="{StaticResource Ghost}" Margin="0,0,8,0" Click="BtnAddFolder_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z" Fill="{StaticResource TextMid}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Add folder"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Ghost}" Click="BtnAddArchive_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M20.54,5.23L19.15,3.55C18.88,3.21 18.47,3 18,3H6C5.53,3 5.12,3.21 4.84,3.55L3.46,5.23C3.17,5.57 3,6 3,6.5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V6.5C21,6 20.83,5.57 20.54,5.23M12,17.5L6.5,12H10V10H14V12H17.5L12,17.5M5.12,5L5.93,4H17.93L18.87,5H5.12Z" Fill="{StaticResource TextMid}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Add archive"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- List area -->
+                    <Grid Grid.Row="1" Margin="32,0,32,16">
+                        <ListBox x:Name="ListMods" Background="Transparent" BorderThickness="0" Padding="0"
+                                 ItemContainerStyle="{StaticResource ModRow}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 AllowDrop="True"
+                                 PreviewMouseLeftButtonDown="ListMods_PreviewMouseLeftButtonDown"
+                                 PreviewMouseMove="ListMods_PreviewMouseMove"
+                                 DragOver="ListMods_DragOver"
+                                 Drop="ListMods_Drop"
+                                 KeyDown="ListMods_KeyDown">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Grip Handle (Drag-only hit area) -->
+                                        <Border Grid.Column="0" Tag="DragHandle" Background="Transparent" Padding="4,8" Margin="-2,0,6,0" VerticalAlignment="Center" Cursor="SizeAll" ToolTip="Drag to reorder">
+                                            <Path Data="M9,3H11V5H9V3M13,3H15V5H13V3M9,7H11V9H9V7M13,7H15V9H13V7M9,11H11V13H9V11M13,11H15V13H13V11M9,15H11V17H9V15M13,15H15V17H13V15M9,19H11V21H9V19M13,19H15V21H13V19Z"
+                                                  Width="10" Height="18" Stretch="Uniform">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Fill" Value="#4A4F5C"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
+                                                                <Setter Property="Fill" Value="#A7ACB8"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                        </Border>
+
+                                        <!-- Index -->
+                                        <Border Grid.Column="1" Opacity="{Binding CardOpacity}" Width="32" Height="32" CornerRadius="8" Background="#20232C" BorderBrush="#2B2F3A" BorderThickness="1" Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding IndexFormatted}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextMid}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <!-- Info -->
+                                        <StackPanel Grid.Column="2" Opacity="{Binding CardOpacity}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" TextTrimming="CharacterEllipsis"/>
+                                            <DockPanel Margin="0,5,0,0" LastChildFill="True">
+                                                <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Tags}" VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border x:Name="Tag" Background="#20232C" BorderBrush="#2C303B" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="0,0,5,0">
+                                                                <TextBlock x:Name="TagText" Text="{Binding}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMid}"/>
+                                                            </Border>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding}" Value="PARAM">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#2A1618"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#5A2629"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#F58A8D"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="GFX">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#162231"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#2A4A6F"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#6EA8FE"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="ANIBND">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#241933"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#4C2F70"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#C792EA"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="1.06 HEAL">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#12291E"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#24573D"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#3DD68C"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="OVERHAUL">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#2A2112"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#5A441A"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#F5A524"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="EVENT">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#152528"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#254C52"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#56D4DD"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="HKS">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#2B1C16"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#5C3626"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#F79060"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="DLL">
+                                                                    <Setter TargetName="Tag" Property="Background" Value="#2E1518"/>
+                                                                    <Setter TargetName="Tag" Property="BorderBrush" Value="#6B262B"/>
+                                                                    <Setter TargetName="TagText" Property="Foreground" Value="#FF7B80"/>
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource TextLow}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                            </DockPanel>
+                                        </StackPanel>
+
+                                        <!-- Hover actions -->
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Opacity" Value="0"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Button Style="{StaticResource RowIcon}" ToolTip="X-Ray: Inspect all changes vs Vanilla 1.06" Click="RowXRay_Click">
+                                                <Path Data="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" Fill="#6EA8FE" Width="13" Height="13" Stretch="Uniform"/>
+                                            </Button>
+                                            <Button Style="{StaticResource RowIcon}" ToolTip="Move up" Click="RowMoveUp_Click">
+                                                <Path Data="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="12" Height="12" Stretch="Uniform"/>
+                                            </Button>
+                                            <Button Style="{StaticResource RowIcon}" ToolTip="Move down" Click="RowMoveDown_Click">
+                                                <Path Data="M7.41,8.59L12,13.17L16.59,8.59L18,10L12,16L6,10L7.41,8.59Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="12" Height="12" Stretch="Uniform"/>
+                                            </Button>
+                                            <Button Style="{StaticResource RowIcon}" ToolTip="Remove" Click="RowRemove_Click">
+                                                <Path Data="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="12" Height="12" Stretch="Uniform"/>
+                                            </Button>
+                                        </StackPanel>
+
+                                        <!-- Mod Enable/Disable Toggle Switch (dedicated right zone with hairline divider) -->
+                                        <Border Grid.Column="4" BorderBrush="#252831" BorderThickness="1,0,0,0" Padding="10,2,0,2" VerticalAlignment="Center">
+                                            <CheckBox Style="{StaticResource RowSwitch}"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                      Click="RowEnabled_Click"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"
+                                                      AutomationProperties.Name="Include mod in merge"
+                                                      ToolTip="Click to include or exclude this mod from the merge"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Empty state -->
+                        <Grid x:Name="PnlEmpty">
+                            <Rectangle RadiusX="14" RadiusY="14" Stroke="#2C303A" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="#0F1015"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Border Width="60" Height="60" CornerRadius="30" Background="{StaticResource Raised}" BorderBrush="{StaticResource LineHi}" BorderThickness="1" HorizontalAlignment="Center">
+                                    <Path Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" Fill="{StaticResource TextMid}" Width="22" Height="22" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="Drop your mods here" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                                <TextBlock Text="Mod folders or .zip / .rar / .7z archives" FontSize="12.5" Foreground="{StaticResource TextLow}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                                    <Button Style="{StaticResource Ghost}" Content="Add folder" Margin="0,0,8,0" Click="BtnAddFolder_Click"/>
+                                    <Button Style="{StaticResource Ghost}" Content="Add archive" Click="BtnAddArchive_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- File drag overlay -->
+                        <Grid x:Name="PnlDragOverlay" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Rectangle RadiusX="14" RadiusY="14" Stroke="{StaticResource Accent}" StrokeThickness="2" StrokeDashArray="5 4" Fill="#E00D0E12"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Path Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" Fill="{StaticResource Accent}" Width="28" Height="28" Stretch="Uniform"/>
+                                <TextBlock Text="Release to add" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Activity drawer -->
+                    <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="{StaticResource Bg0}">
+                        <Grid Margin="32,0,32,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="TglLog" Style="{StaticResource FlatToggle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path x:Name="LogChevron" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                              Width="9" Height="9" Stretch="Uniform" Margin="0,0,8,0" RenderTransformOrigin="0.5,0.5">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="0"/></Setter.Value></Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=TglLog}" Value="True">
+                                                            <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="90"/></Setter.Value></Setter>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                        <TextBlock Text="Activity" FontSize="12" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </ToggleButton>
+                                <TextBlock x:Name="TxtLastLog" Grid.Column="1" Text="" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="{StaticResource TextLow}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0,12,0"/>
+                                <Button Grid.Column="2" Style="{StaticResource LinkBtn}" Content="Clear" FontSize="11.5" VerticalAlignment="Center" Click="BtnClearLog_Click"/>
+                            </Grid>
+                            <TextBox x:Name="TxtLogs" Grid.Row="1" Height="140" Margin="0,0,0,12" Padding="10,8"
+                                     Visibility="{Binding IsChecked, ElementName=TglLog, Converter={StaticResource BoolToVis}}"
+                                     Background="#0A0B0E" Foreground="#8D93A1" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                     IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+                                     FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Action bar -->
+                    <Border Grid.Row="3" Background="{StaticResource Bg1}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="32,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <DockPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Good}"/>
+                                    <Path x:Name="Spinner" Visibility="Collapsed" Data="M8,1 A7,7 0 0,1 15,8" Stroke="{StaticResource Accent}" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5" Width="16" Height="16">
+                                        <Path.RenderTransform>
+                                            <RotateTransform x:Name="SpinnerRotate" Angle="0" CenterX="0" CenterY="0"/>
+                                        </Path.RenderTransform>
+                                    </Path>
+                                </Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtStatus" Text="Ready" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextHi}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtStatusSub" Text="Add mods, then analyze or merge." FontSize="11.5" Foreground="{StaticResource TextLow}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnAnalyze" Style="{StaticResource Ghost}" Height="40" Margin="0,0,8,0" Click="BtnAnalyze_Click" ToolTip="Preview every change and conflict without writing files">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+                                              Fill="{StaticResource TextMid}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Analyze"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnMergeToCustom" Style="{StaticResource Ghost}" Height="40" Margin="0,0,10,0" Click="BtnMergeToCustom_Click" ToolTip="Export merged output to a custom folder or as a Mod Engine 3 (me3) package">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M23,12L19,8V11H10V13H19V16M1,18V6C1,4.89 1.9,4 3,4H15A2,2 0 0,1 17,6V9H15V6H3V18H15V15H17V18A2,2 0 0,1 15,20H3A2,2 0 0,1 1,18Z"
+                                              Fill="{StaticResource TextMid}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Export / me3…"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnMergeDeploy" Style="{StaticResource Primary}" Content="Merge &amp; Install" Click="BtnMergeDeploy_Click" ToolTip="Back up your mods folder, then merge and install"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
