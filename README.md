@@ -2,6 +2,8 @@
 
 A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die Twice* (v1.06 GOTY) mods, covering Params, Graphics Config, Events (`EMEVD`), Animations (`ANIBND/TAE`), Text (`MSGBND`), Maps (`MSB`), Dialogue (`TalkESD`), and Textures (`TPF`).
 
+- **Pre-built Download:** [Nexus Mods](https://www.nexusmods.com/sekiro/mods/2975)
+
 ![Main Window](docs/screenshots/01_Main_Window_v2_Studio.png)
 
 ## Features
@@ -12,6 +14,7 @@ A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die 
 - **3-Way `EMEVD` Event Merging (`EmevdMerger`):** Diffs events against vanilla `EMEVD` files and updates `Event 0` / `Event 50` initialization calls.
 - **Layered Conflict Resolution:** Supports manual per-entry overrides (Conflict Window), gameplay category rules (`12` categories), and load-order priority (`Bottom wins` / `Top wins`).
 - **Pre-Flight Check & Single-Mod Inspector:** Compares a single mod against vanilla 1.06, detects competing DLLs, lists differing Lua functions in `c0000.hks`, and reads custom override targets from `modengine.ini`.
+- **Direct Archive & Folder Input (`ArchiveStager`):** Accepts mod folders as well as `.zip`, `.7z`, and `.rar` archives directly without manual extraction.
 - **Profiles, Backups & `me3` Export:** Saves profiles under `%LocalAppData%\SekiroParamMerger\profiles` (or locally when `portable.flag` is present), creates `smm_backups` before in-place merges, and exports Mod Engine 3 (`me3`) packages (`sekiro_merged.me3`).
 
 ## Screenshots
@@ -47,7 +50,7 @@ sekiro-mod-merger/
 dotnet build SekiroModMerger.sln -c Release
 ```
 
-The build output is placed in `SekiroModMerger.Gui\bin\Release\net8.0-windows\` with `libs` and `Defs` copied automatically.
+The build output is placed in `SekiroModMerger.Gui\bin\Release\net8.0-windows\` with the required DLLs and `Defs` copied automatically.
 
 ## Documentation
 
@@ -55,9 +58,9 @@ The build output is placed in `SekiroModMerger.Gui\bin\Release\net8.0-windows\` 
 
 ## Credits & Third-Party Libraries
 
-- [SoulsFormats](https://github.com/JKAnderson/SoulsFormats) — FromSoftware file format parsing and serialization
-- [DSMapStudio / Paramdex](https://github.com/soulsmods/DSMapStudio) — Sekiro 1.06 ParamDef XML schemas (`Defs/`)
-- [ZstdNet](https://github.com/skbkontur/ZstdNet) & DrSwizzler — Compression and texture swizzling support
+- [SoulsFormats](https://github.com/JKAnderson/SoulsFormats) - FromSoftware file format parsing and serialization
+- [DSMapStudio / Paramdex](https://github.com/soulsmods/DSMapStudio) - Sekiro 1.06 ParamDef XML schemas (`Defs/`)
+- [ZstdNet](https://github.com/skbkontur/ZstdNet) & DrSwizzler - Compression and texture swizzling support
 
 ## License
 
