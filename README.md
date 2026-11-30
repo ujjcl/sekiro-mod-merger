@@ -1,4 +1,4 @@
-# Sekiro Mod Merger (v2.0)
+# Sekiro Mod Merger (v2.0.1)
 
 A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die Twice* (v1.06 GOTY) mods, covering Params, Graphics Config, Events (`EMEVD`), Animations (`ANIBND/TAE`), Text (`MSGBND`), Maps (`MSB`), Dialogue (`TalkESD`), and Textures (`TPF`).
 
@@ -9,7 +9,7 @@ A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die 
 
 - **Direct Vanilla Archive Reading (`BdtVanillaProvider`):** Reads baseline files on demand from Sekiro's installed `Data1..Data5.bhd/bdt` archives without unpacking the game with UXM.
 - **3-Way Param & Legacy 1.06 Migration (`ParamMerger`):** Compares modded params against the Sekiro 1.06 baseline (138 tables) and maps edits from older pre-1.06 mods onto 1.06 structures.
-- **3-Way `ANIBND / TAE` Merging (`AnibndTaeMerger`):** Merges individual `.hkx` clips and `TAE.Animation` entries inside `*.anibnd.dcx` binders with per-animation conflict selection.
+- **3-Way `ANIBND / TAE` Merging (`AnibndTaeMerger`):** Merges individual `.hkx` clips and `TAE.Animation` tracks (including event-level 3-way merging and DSAnimStudio padding/order normalization) inside `*.anibnd.dcx` binders with per-animation conflict selection.
 - **3-Way `EMEVD` Event Merging (`EmevdMerger`):** Diffs events against vanilla `EMEVD` files and updates `Event 0` / `Event 50` initialization calls.
 - **Layered Conflict Resolution:** Supports manual per-entry overrides (Conflict Window), gameplay category rules (`12` categories), and load-order priority (`Bottom wins` / `Top wins`).
 - **Pre-Flight Check & Single-Mod Inspector:** Compares a single mod against vanilla 1.06, detects competing DLLs, lists differing Lua functions in `c0000.hks`, and reads custom override targets from `modengine.ini`.

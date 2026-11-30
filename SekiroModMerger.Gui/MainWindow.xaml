@@ -699,7 +699,7 @@
                                         <TextBlock Text="Backups…"/>
                                     </StackPanel>
                                 </Button>
-                                <TextBlock Text="v2.0.0" FontSize="11" Foreground="{StaticResource TextLow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <TextBlock Text="v2.0.1" FontSize="11" Foreground="{StaticResource TextLow}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
 

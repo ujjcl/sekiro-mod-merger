@@ -434,6 +434,26 @@ public static class AnibndTaeMerger {
                     if (AreTaeAnimationsIdentical(aA!, aB!, bigEndian)) {
                         mergedAnims.Add(aA!);
                         report.TotalModifiedFieldsClean++;
+                    } else if (TryMergeTaeAnimationEvents(aV!, aA!, aB!, policy, bigEndian, out var mergedAnim, out string mergeDesc)) {
+                        mergedAnims.Add(mergedAnim!);
+                        mergedCount++;
+                        report.TotalModifiedFieldsClean++;
+                        report.Changes.Add(new MergeChangeEntry {
+                            Kind = ChangeKind.CleanMerge,
+                            Domain = ChangeDomain.Animation,
+                            TableName = $"{fileLabel}/{taeFileName}",
+                            RowID = (int)(animId % int.MaxValue),
+                            RowName = $"Anim {animId}",
+                            FieldName = "TAE Events",
+                            OverrideKey = overrideKey,
+                            VanillaValue = $"{aV!.Events.Count} events",
+                            ModAValue = $"{aA!.Events.Count} events (Modified)",
+                            ModBValue = $"{aB!.Events.Count} events (Modified)",
+                            FinalValue = $"{mergedAnim!.Events.Count} events (Combined)",
+                            SourceMod = $"{modAName} + {modBName}",
+                            Reason = $"3-Way TAE Event Merge: {mergeDesc}",
+                            Timestamp = nowStr
+                        });
                     } else {
                         var chosen = (policy == ConflictPolicy.PreferModB) ? aB! : aA!;
                         string winner = (policy == ConflictPolicy.PreferModB) ? modBName : modAName;
@@ -463,22 +483,263 @@ public static class AnibndTaeMerger {
         return (resultTae.Write(), mergedCount);
     }
 
-    private static bool AreTaeAnimationsIdentical(TAE.Animation a, TAE.Animation b, bool bigEndian) {
-        if (!string.Equals(a.AnimFileName, b.AnimFileName, StringComparison.OrdinalIgnoreCase)) return false;
-        if ((a.MiniHeader == null) != (b.MiniHeader == null)) return false;
-        if (a.MiniHeader != null && b.MiniHeader != null && a.MiniHeader.Type != b.MiniHeader.Type) return false;
-        if (a.Events.Count != b.Events.Count) return false;
+    private static bool AreMiniHeadersEqual(TAE.Animation.AnimMiniHeader? a, TAE.Animation.AnimMiniHeader? b) {
+        if (ReferenceEquals(a, b)) return true;
+        if (a == null || b == null) return false;
+        if (a.Type != b.Type) return false;
 
-        for (int i = 0; i < a.Events.Count; i++) {
-            var evA = a.Events[i];
-            var evB = b.Events[i];
-            if (evA.Type != evB.Type || evA.Unk04 != evB.Unk04) return false;
-            if (Math.Abs(evA.StartTime - evB.StartTime) > 1e-5f) return false;
-            if (Math.Abs(evA.EndTime - evB.EndTime) > 1e-5f) return false;
-            var pA = evA.GetParameterBytes(bigEndian);
-            var pB = evB.GetParameterBytes(bigEndian);
-            if (!pA.AsSpan().SequenceEqual(pB)) return false;
+        if (a is TAE.Animation.AnimMiniHeader.Standard sA && b is TAE.Animation.AnimMiniHeader.Standard sB) {
+            return sA.IsLoopByDefault == sB.IsLoopByDefault &&
+                   sA.ImportsHKX == sB.ImportsHKX &&
+                   sA.AllowDelayLoad == sB.AllowDelayLoad &&
+                   sA.ImportHKXSourceAnimID == sB.ImportHKXSourceAnimID;
         }
+        if (a is TAE.Animation.AnimMiniHeader.ImportOtherAnim iA && b is TAE.Animation.AnimMiniHeader.ImportOtherAnim iB) {
+            return iA.ImportFromAnimID == iB.ImportFromAnimID &&
+                   iA.Unknown == iB.Unknown;
+        }
+        return true;
+    }
+
+    private static ReadOnlySpan<byte> TrimTrailingZeros(byte[] bytes) {
+        int end = bytes.Length;
+        while (end > 0 && bytes[end - 1] == 0) end--;
+        return bytes.AsSpan(0, end);
+    }
+
+    /// <summary>
+    /// Builds a DSAnimStudio-normalized signature for a TAE event:
+    /// strips trailing 0x00 template alignment padding bytes added on save by DSAnimStudio
+    /// and quantizes timestamps to 0.0001s to ignore float round-trip jitter.
+    /// </summary>
+    private static string GetCanonicalEventSignature(TAE.Event ev, bool bigEndian) {
+        int startQ = (int)Math.Round(ev.StartTime * 10000f);
+        int endQ = (int)Math.Round(ev.EndTime * 10000f);
+        var trimmed = TrimTrailingZeros(ev.GetParameterBytes(bigEndian));
+        return $"{ev.Type}|{ev.Unk04}|{startQ}|{endQ}|{Convert.ToHexString(trimmed)}";
+    }
+
+    /// <summary>
+    /// Semantic TAE animation equality that ignores DSAnimStudio save artifacts:
+    /// - Event list reordering (order-insensitive multiset comparison)
+    /// - Trailing 0x00 parameter padding added by DSAnimStudio templates
+    /// - Non-runtime AnimFileName authoring comment notes
+    /// while strictly checking MiniHeader HKX/import metadata, event types, timings, and non-zero parameters.
+    /// </summary>
+    private static bool AreTaeAnimationsIdentical(TAE.Animation a, TAE.Animation b, bool bigEndian) {
+        if (!AreMiniHeadersEqual(a.MiniHeader, b.MiniHeader)) return false;
+        if (a.Events.Count != b.Events.Count) return false;
+        if (a.Events.Count == 0) return true;
+
+        var counts = new Dictionary<string, int>(a.Events.Count, StringComparer.Ordinal);
+        for (int i = 0; i < a.Events.Count; i++) {
+            string sig = GetCanonicalEventSignature(a.Events[i], bigEndian);
+            counts[sig] = counts.TryGetValue(sig, out int c) ? c + 1 : 1;
+        }
+        for (int i = 0; i < b.Events.Count; i++) {
+            string sig = GetCanonicalEventSignature(b.Events[i], bigEndian);
+            if (!counts.TryGetValue(sig, out int c) || c <= 0) return false;
+            counts[sig] = c - 1;
+        }
+        return true;
+    }
+
+    private static bool AreEventGroupsEqual(TAE.EventGroup a, TAE.EventGroup b) {
+        return a.GroupType == b.GroupType &&
+               a.GroupData.DataType == b.GroupData.DataType &&
+               a.GroupData.CutsceneEntityType == b.GroupData.CutsceneEntityType &&
+               a.GroupData.CutsceneEntityIDPart1 == b.GroupData.CutsceneEntityIDPart1 &&
+               a.GroupData.CutsceneEntityIDPart2 == b.GroupData.CutsceneEntityIDPart2 &&
+               a.GroupData.Area == b.GroupData.Area &&
+               a.GroupData.Block == b.GroupData.Block;
+    }
+
+    /// <summary>
+    /// Conservative 3-Way Event-Level TAE merger for animations touched by both mods.
+    /// Combines non-overlapping event deltas safely while preserving valid EventGroups;
+    /// returns false (surfacing a normal track conflict) if both mods touched the same vanilla event,
+    /// modified the same Event.Type in overlapping time windows, or performed a full animation rewrite.
+    /// </summary>
+    private static bool TryMergeTaeAnimationEvents(
+        TAE.Animation aV,
+        TAE.Animation aA,
+        TAE.Animation aB,
+        ConflictPolicy policy,
+        bool bigEndian,
+        out TAE.Animation? mergedAnim,
+        out string summary) {
+
+        mergedAnim = null;
+        summary = "";
+
+        // 1. Check MiniHeader compatibility
+        bool miniAChanged = !AreMiniHeadersEqual(aV.MiniHeader, aA.MiniHeader);
+        bool miniBChanged = !AreMiniHeadersEqual(aV.MiniHeader, aB.MiniHeader);
+        if (miniAChanged && miniBChanged && !AreMiniHeadersEqual(aA.MiniHeader, aB.MiniHeader)) {
+            return false;
+        }
+        TAE.Animation.AnimMiniHeader? chosenMiniHeader = (miniAChanged && !miniBChanged
+            ? aA.MiniHeader
+            : (!miniAChanged && miniBChanged ? aB.MiniHeader : aV.MiniHeader))?.GetClone();
+
+        // 2. Build canonical event multisets for Vanilla, Mod A, and Mod B
+        var countV = new Dictionary<string, int>(aV.Events.Count, StringComparer.Ordinal);
+        var vanillaEventSample = new Dictionary<string, TAE.Event>(aV.Events.Count, StringComparer.Ordinal);
+        foreach (var ev in aV.Events) {
+            string sig = GetCanonicalEventSignature(ev, bigEndian);
+            countV[sig] = countV.TryGetValue(sig, out int c) ? c + 1 : 1;
+            vanillaEventSample.TryAdd(sig, ev);
+        }
+
+        static (Dictionary<string, int> Removed, List<TAE.Event> Added) ComputeDelta(
+            TAE.Animation modAnim,
+            Dictionary<string, int> baseCounts,
+            bool be) {
+            var modCounts = new Dictionary<string, int>(modAnim.Events.Count, StringComparer.Ordinal);
+            var added = new List<TAE.Event>();
+            foreach (var ev in modAnim.Events) {
+                string sig = GetCanonicalEventSignature(ev, be);
+                int seen = modCounts.TryGetValue(sig, out int c) ? c : 0;
+                int vCount = baseCounts.TryGetValue(sig, out int vc) ? vc : 0;
+                if (seen >= vCount) {
+                    added.Add(ev);
+                }
+                modCounts[sig] = seen + 1;
+            }
+            var removed = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var kv in baseCounts) {
+                int mCount = modCounts.TryGetValue(kv.Key, out int mc) ? mc : 0;
+                if (mCount < kv.Value) {
+                    removed[kv.Key] = kv.Value - mCount;
+                }
+            }
+            return (removed, added);
+        }
+
+        var (removedA, addedA) = ComputeDelta(aA, countV, bigEndian);
+        var (removedB, addedB) = ComputeDelta(aB, countV, bigEndian);
+
+        int totalRemA = removedA.Values.Sum();
+        int totalRemB = removedB.Values.Sum();
+
+        // Guard 1: Both mods removed/modified the same vanilla event
+        foreach (var kv in removedA) {
+            if (removedB.TryGetValue(kv.Key, out int remBCount)) {
+                int vCount = countV.TryGetValue(kv.Key, out int vc) ? vc : 0;
+                if (kv.Value + remBCount > vCount) {
+                    return false;
+                }
+            }
+        }
+
+        // Guard 2: Full animation rewrite guard (never splice onto a completely overhauled animation)
+        if (aV.Events.Count > 0) {
+            if (totalRemA > aV.Events.Count * 0.4 || totalRemB > aV.Events.Count * 0.4) {
+                return false;
+            }
+        }
+        if ((addedA.Count >= 20 && totalRemA >= 5) || (addedB.Count >= 20 && totalRemB >= 5)) {
+            return false;
+        }
+
+        // Guard 3: Same Event.Type touched in overlapping time windows
+        const float TimeOverlapMargin = 0.05f;
+        static List<(int Type, float Start, float End)> CollectTouchedIntervals(
+            Dictionary<string, int> removed,
+            List<TAE.Event> added,
+            Dictionary<string, TAE.Event> vSamples) {
+            var list = new List<(int, float, float)>(removed.Count + added.Count);
+            foreach (var sig in removed.Keys) {
+                if (vSamples.TryGetValue(sig, out var ev)) {
+                    list.Add((ev.Type, Math.Min(ev.StartTime, ev.EndTime), Math.Max(ev.StartTime, ev.EndTime)));
+                }
+            }
+            foreach (var ev in added) {
+                list.Add((ev.Type, Math.Min(ev.StartTime, ev.EndTime), Math.Max(ev.StartTime, ev.EndTime)));
+            }
+            return list;
+        }
+
+        var intervalsA = CollectTouchedIntervals(removedA, addedA, vanillaEventSample);
+        var intervalsB = CollectTouchedIntervals(removedB, addedB, vanillaEventSample);
+
+        foreach (var tA in intervalsA) {
+            foreach (var tB in intervalsB) {
+                if (tA.Type == tB.Type &&
+                    tA.Start <= tB.End + TimeOverlapMargin &&
+                    tB.Start <= tA.End + TimeOverlapMargin) {
+                    return false;
+                }
+            }
+        }
+
+        // 3. Construct merged animation by cloning anchor mod and applying the other mod's clean delta
+        bool anchorIsB = (policy == ConflictPolicy.PreferModB);
+        var anchor = anchorIsB ? aB : aA;
+        var otherRemoved = new Dictionary<string, int>(anchorIsB ? removedA : removedB, StringComparer.Ordinal);
+        var otherAdded = anchorIsB ? addedA : addedB;
+
+        var result = new TAE.Animation(
+            anchor.ID,
+            chosenMiniHeader ?? anchor.MiniHeader?.GetClone(),
+            anchor.AnimFileName);
+
+        // Deep-clone anchor EventGroups and map old -> cloned group
+        var groupMap = new Dictionary<TAE.EventGroup, TAE.EventGroup>();
+        foreach (var grp in anchor.EventGroups) {
+            var clonedGrp = grp.GetClone();
+            groupMap[grp] = clonedGrp;
+            result.EventGroups.Add(clonedGrp);
+        }
+
+        // Copy anchor events minus events removed by the other mod
+        foreach (var ev in anchor.Events) {
+            string sig = GetCanonicalEventSignature(ev, bigEndian);
+            if (otherRemoved.TryGetValue(sig, out int remLeft) && remLeft > 0) {
+                otherRemoved[sig] = remLeft - 1;
+                continue;
+            }
+            var clonedEv = ev.GetClone(bigEndian);
+            if (ev.Group != null && groupMap.TryGetValue(ev.Group, out var mappedGrp)) {
+                clonedEv.Group = mappedGrp;
+            } else {
+                var fallbackGrp = result.EventGroups.FirstOrDefault(g => g.GroupType == clonedEv.Type);
+                if (fallbackGrp == null) {
+                    fallbackGrp = new TAE.EventGroup(clonedEv.Type);
+                    result.EventGroups.Add(fallbackGrp);
+                }
+                clonedEv.Group = fallbackGrp;
+            }
+            result.Events.Add(clonedEv);
+        }
+
+        // Append events added by the other mod with valid EventGroup bindings
+        foreach (var ev in otherAdded) {
+            var clonedEv = ev.GetClone(bigEndian);
+            TAE.EventGroup? targetGrp = null;
+            if (ev.Group != null) {
+                targetGrp = result.EventGroups.FirstOrDefault(g => AreEventGroupsEqual(g, ev.Group));
+                if (targetGrp == null) {
+                    targetGrp = ev.Group.GetClone();
+                    result.EventGroups.Add(targetGrp);
+                }
+            } else {
+                targetGrp = result.EventGroups.FirstOrDefault(g => g.GroupType == clonedEv.Type);
+                if (targetGrp == null) {
+                    targetGrp = new TAE.EventGroup(clonedEv.Type);
+                    result.EventGroups.Add(targetGrp);
+                }
+            }
+            clonedEv.Group = targetGrp;
+            result.Events.Add(clonedEv);
+        }
+
+        // Prune any EventGroups left empty after removing superseded events
+        var usedGroups = new HashSet<TAE.EventGroup>(result.Events.Where(e => e.Group != null).Select(e => e.Group!));
+        result.EventGroups.RemoveAll(g => !usedGroups.Contains(g));
+
+        mergedAnim = result;
+        summary = $"Combined non-overlapping events (+{addedA.Count}/-{totalRemA} and +{addedB.Count}/-{totalRemB})";
         return true;
     }
 

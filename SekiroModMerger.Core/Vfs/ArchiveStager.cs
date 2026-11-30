@@ -58,9 +58,14 @@ public static class ArchiveStager {
                     continue;
                 }
 
+                bool is7z = Path.GetFileName(exe).Equals("7z.exe", StringComparison.OrdinalIgnoreCase);
+                string args = is7z
+                    ? $"x -y \"{archivePath}\" -o\"{destinationDir}\""
+                    : $"x -y \"{archivePath}\" \"{destinationDir}\\\"";
+
                 var psi = new ProcessStartInfo {
                     FileName = exe,
-                    Arguments = $"x -y \"{archivePath}\" \"{destinationDir}\\\"",
+                    Arguments = args,
                     UseShellExecute = false,
                     CreateNoWindow = true
                 };
