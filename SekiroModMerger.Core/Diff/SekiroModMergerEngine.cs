@@ -303,6 +303,24 @@ public class SekiroModMergerEngine {
                     EmitLog($"     [Fallback] Preserved ANIBND from {(policy == ConflictPolicy.PreferModB ? modBName : modAName)} ({ex.Message})");
                 }
             }
+            else if (fileType == ModFileType.ActionIdTable) {
+                EmitLog($"  -> 3-Way Merging Action ID Table: {relPath}");
+                byte[] aBytes = File.ReadAllBytes(entryA!.PhysicalFullPath);
+                byte[] bBytes = File.ReadAllBytes(entryB.PhysicalFullPath);
+                byte[]? vBytes = ResolveVanillaFileOptional(vanillaDir, relPath);
+
+                try {
+                    var (mergedBytes, actReport) = ActionIdTableMerger.MergeActionIdTable(vBytes, aBytes, bBytes, relPath, policy, modAName, modBName);
+                    File.WriteAllBytes(outFilePath, mergedBytes);
+                    result.AllConflicts.AddRange(actReport.Conflicts);
+                    result.AllChanges.AddRange(actReport.Changes);
+                    EmitLog($"     Action ID table merged ({(vBytes != null ? "3-Way" : "2-Way")}): {actReport.TotalModifiedFieldsClean + actReport.TotalAddedRowsModA + actReport.TotalAddedRowsModB} entries integrated, {actReport.Conflicts.Count} conflicts.");
+                } catch (Exception ex) {
+                    var chosen = (policy == ConflictPolicy.PreferModB) ? entryB : entryA!;
+                    File.Copy(chosen.PhysicalFullPath, outFilePath, true);
+                    EmitLog($"     [Fallback] Preserved Action ID table from {(policy == ConflictPolicy.PreferModB ? modBName : modAName)} ({ex.Message})");
+                }
+            }
             else {
                 // Non-container file collision (e.g. 3D Model, sound, raw texture, c0000.hks, DLL)
                 var (fileManual, fileManualLabel) = manualOverrides != null

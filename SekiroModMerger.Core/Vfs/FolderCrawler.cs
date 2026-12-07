@@ -11,7 +11,11 @@ public class FolderCrawler {
     };
 
     private static readonly HashSet<string> IgnoredExtensions = new(StringComparer.OrdinalIgnoreCase) {
-        ".txt", ".md", ".gitattributes", ".gitignore", ".url", ".lnk", ".png", ".jpg", ".jpeg", ".pdf", ".bat", ".cmd"
+        ".txt", ".md", ".gitattributes", ".gitignore", ".url", ".lnk", ".png", ".jpg", ".jpeg", ".pdf", ".bat", ".cmd", ".zip", ".rar", ".7z"
+    };
+
+    private static readonly HashSet<string> OfficialEngineTextFiles = new(StringComparer.OrdinalIgnoreCase) {
+        "eventnameid.txt", "statenameid.txt", "variablenameid.txt"
     };
 
     public static List<ModFileEntry> Crawl(string rootFolder) {
@@ -25,7 +29,7 @@ public class FolderCrawler {
             string fileName = Path.GetFileName(file);
 
             // Skip non-game documentation, git files, and external metadata
-            if (IgnoredExtensions.Contains(ext) || fileName.StartsWith(".")) {
+            if (!OfficialEngineTextFiles.Contains(fileName) && (IgnoredExtensions.Contains(ext) || fileName.StartsWith("."))) {
                 continue;
             }
 
@@ -107,6 +111,9 @@ public class FolderCrawler {
         if (lowerFile.EndsWith(".gfx") || lowerFile.EndsWith(".swf")) {
             return "menu/" + fileName;
         }
+        if (OfficialEngineTextFiles.Contains(fileName)) {
+            return "action/" + fileName;
+        }
 
         // If no recognized root or specific file signature, return relative path
         return relative.Replace('\\', '/');
@@ -114,8 +121,9 @@ public class FolderCrawler {
 
     public static ModFileType DetectFileType(string normalizedRelPath, string filePath) {
         string lower = normalizedRelPath.ToLowerInvariant();
-        string ext = Path.GetExtension(filePath).ToLowerInvariant();
+        string fileName = Path.GetFileName(normalizedRelPath);
 
+        if (OfficialEngineTextFiles.Contains(fileName)) return ModFileType.ActionIdTable;
         if (lower.Contains("gameparam.parambnd") || lower.Contains("graphicsconfig.parambnd")) return ModFileType.GameParam;
         if (lower.EndsWith(".msgbnd.dcx") || lower.EndsWith(".msgbnd")) return ModFileType.MsgText;
         if (lower.EndsWith(".tpf.dcx") || lower.EndsWith(".tpf")) return ModFileType.TextureTpf;

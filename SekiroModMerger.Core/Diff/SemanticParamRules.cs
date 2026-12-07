@@ -330,13 +330,16 @@ public static class SemanticParamRules {
                     // If saleValue is < 0 (-1), the Sekiro engine completely suppresses and hides
                     // the item from the merchant UI!
                     if (equipType == 3 && goodsRowMap != null && goodsRowMap.TryGetValue(equipId, out var gRow)) {
-                        int saleVal = Convert.ToInt32(gRow["saleValue"]?.Value ?? -1);
-                        if (saleVal < 0) {
-                            int shopCost = Convert.ToInt32(row["value"]?.Value ?? 0);
-                            int healedVal = shopCost > 0 ? shopCost : 1000;
-                            gRow["saleValue"].Value = healedVal;
-                            goodsModified = true;
-                            report.Warnings.Add($"[Auto-Heal] Goods ID {equipId} ('{gRow.Name}'): Raised saleValue from -1 to {healedVal} to display in Merchant Shop slot {row.ID}.");
+                        int mtrlId = Convert.ToInt32(row["mtrlId"]?.Value ?? -1);
+                        if (mtrlId < 0) {
+                            int saleVal = Convert.ToInt32(gRow["saleValue"]?.Value ?? -1);
+                            if (saleVal < 0) {
+                                int shopCost = Convert.ToInt32(row["value"]?.Value ?? 0);
+                                int healedVal = shopCost > 0 ? shopCost : 1000;
+                                gRow["saleValue"].Value = healedVal;
+                                goodsModified = true;
+                                report.Warnings.Add($"[Auto-Heal] Goods ID {equipId} ('{gRow.Name}'): Raised saleValue from -1 to {healedVal} to display in Merchant Shop slot {row.ID}.");
+                            }
                         }
                     }
                 } catch { }

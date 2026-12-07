@@ -10,6 +10,7 @@ public enum ModFileType {
     MapData,         // *.msb.dcx (Enemy placements, objects)
     CharacterModel,  // chr/*.chrbnd.dcx
     Animation,       // chr/*.anibnd.dcx
+    ActionIdTable,
     SoundAudio,      // sound/*.fev, *.fsb
     LooseAsset,      // other files (.dds, .png, etc.)
     Unknown

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -812,6 +812,61 @@ public partial class MainWindow : Window {
         }
     }
 
+    private static bool IsPathSameOrInside(string candidatePath, string parentFolder) {
+        try {
+            string cand = System.IO.Path.GetFullPath(candidatePath).TrimEnd('\\', '/');
+            string parent = System.IO.Path.GetFullPath(parentFolder).TrimEnd('\\', '/');
+            return cand.Equals(parent, StringComparison.OrdinalIgnoreCase)
+                || cand.StartsWith(parent + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        } catch {
+            return false;
+        }
+    }
+
+    private void SafeClearDirectoryPreservingSources(string targetDir, IReadOnlyList<string> protectedSourcePaths) {
+        var normalizedProtected = new List<string>();
+        foreach (var p in protectedSourcePaths) {
+            if (string.IsNullOrWhiteSpace(p)) continue;
+            try {
+                string full = System.IO.Path.GetFullPath(p).TrimEnd('\\', '/');
+                if (IsPathSameOrInside(full, targetDir) && !PathMatchesFolder(full, targetDir)) {
+                    normalizedProtected.Add(full);
+                }
+            } catch { }
+        }
+
+        if (normalizedProtected.Count == 0) {
+            Directory.Delete(targetDir, true);
+            Directory.CreateDirectory(targetDir);
+            return;
+        }
+
+        ClearRecursivePreserving(targetDir, normalizedProtected);
+    }
+
+    private void ClearRecursivePreserving(string currentDir, List<string> protectedFullPaths) {
+        foreach (var file in Directory.GetFiles(currentDir)) {
+            string fullFile = System.IO.Path.GetFullPath(file);
+            bool isProtected = protectedFullPaths.Any(p =>
+                fullFile.Equals(p, StringComparison.OrdinalIgnoreCase) ||
+                IsPathSameOrInside(fullFile, p));
+            if (isProtected) continue;
+            try { File.Delete(fullFile); } catch { }
+        }
+
+        foreach (var subDir in Directory.GetDirectories(currentDir)) {
+            string fullSub = System.IO.Path.GetFullPath(subDir).TrimEnd('\\', '/');
+            bool isExactOrInsideProtected = protectedFullPaths.Any(p => IsPathSameOrInside(fullSub, p));
+            if (isExactOrInsideProtected) continue;
+            bool containsProtected = protectedFullPaths.Any(p => IsPathSameOrInside(p, fullSub));
+            if (containsProtected) {
+                ClearRecursivePreserving(fullSub, protectedFullPaths);
+            } else {
+                try { Directory.Delete(fullSub, true); } catch { }
+            }
+        }
+    }
+
     private async void BtnMergeDeploy_Click(object sender, RoutedEventArgs e) {
         string sekiroPath = TxtGamePath.Text.Trim();
         if (!Directory.Exists(sekiroPath)) {
@@ -866,8 +921,8 @@ public partial class MainWindow : Window {
 
         if (clearTargetBeforeDeploy && Directory.Exists(targetModsDir)) {
             try {
-                Directory.Delete(targetModsDir, true);
-                Directory.CreateDirectory(targetModsDir);
+                var allListedPaths = ModItems.Select(m => m.Path).ToList();
+                SafeClearDirectoryPreservingSources(targetModsDir, allListedPaths);
             } catch (Exception ex) {
                 Log($"[WARNING] Could not fully clear old folder ({ex.Message})");
             }
