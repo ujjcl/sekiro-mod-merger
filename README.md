@@ -1,4 +1,4 @@
-# Sekiro Mod Merger (v2.0.1)
+# Sekiro Mod Merger (v2.0.2)
 
 A Windows desktop tool (.NET 8 / WPF) for 3-way merging of *Sekiro: Shadows Die Twice* (v1.06 GOTY) mods, covering Params, Graphics Config, Events (`EMEVD`), Animations (`ANIBND/TAE`), Text (`MSGBND`), Maps (`MSB`), Dialogue (`TalkESD`), and Textures (`TPF`).
 
